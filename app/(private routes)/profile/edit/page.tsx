@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
-import { updateMe, type ApiError } from "@/lib/api/clientApi";
+import { getErrorMessage, updateMe } from "@/lib/api/clientApi";
 import { useAuthStore } from "@/lib/store/authStore";
 
 import css from "./EditProfilePage.module.css";
@@ -14,7 +14,9 @@ export default function EditProfile() {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
 
-  const [username, setUsername] = useState(user?.username ?? "");
+  // null until the user types: after a page reload the user is loaded later.
+  const [newUsername, setUsername] = useState<string | null>(null);
+  const username = newUsername ?? user?.username ?? "";
   const [error, setError] = useState("");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -25,11 +27,7 @@ export default function EditProfile() {
       setUser(updatedUser);
       router.push("/profile");
     } catch (err) {
-      setError(
-        (err as ApiError).response?.data?.error ??
-          (err as ApiError).message ??
-          "Oops... some error",
-      );
+      setError(getErrorMessage(err));
     }
   };
 
@@ -57,6 +55,7 @@ export default function EditProfile() {
               id="username"
               type="text"
               className={css.input}
+              required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />

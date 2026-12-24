@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { parseSetCookie } from "cookie";
 
+import { saveAuthCookies } from "@/app/api/_utils/utils";
 import { checkSession } from "@/lib/api/serverApi";
 
 const privateRoutes = ["/profile", "/notes"];
@@ -23,29 +23,23 @@ export async function proxy(request: NextRequest) {
 
   if (!accessToken) {
     if (refreshToken) {
-      const data = await checkSession();
-      const setCookie = data.headers["set-cookie"];
+      // If the session cannot be refreshed, the user has to sign in again.
+      const data = await checkSession().catch(() => null);
+      const setCookie = data?.headers["set-cookie"];
 
       if (setCookie) {
-        const cookieArray = Array.isArray(setCookie) ? setCookie : [setCookie];
-
-        for (const cookieStr of cookieArray) {
-          const parsed = parseSetCookie(cookieStr);
-          if (parsed.value) {
-            cookieStore.set(parsed.name, parsed.value, parsed);
-          }
-        }
+        await saveAuthCookies(setCookie);
 
         if (isPublicRoute) {
-          return NextResponse.redirect(new URL("/", request.url), {
-            headers: { Cookie: cookieStore.toString() },
-          });
+          return NextResponse.redirect(new URL("/", request.url));
         }
 
         if (isPrivateRoute) {
-          return NextResponse.next({
-            headers: { Cookie: cookieStore.toString() },
-          });
+          // The page needs the new cookies too. Only the request gets them:
+          // a response header could be read by scripts.
+          const headers = new Headers(request.headers);
+          headers.set("Cookie", cookieStore.toString());
+          return NextResponse.next({ request: { headers } });
         }
       }
     }

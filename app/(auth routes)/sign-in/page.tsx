@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { login, type LoginRequest, type ApiError } from "@/lib/api/clientApi";
+import {
+  getErrorMessage,
+  login,
+  type ApiError,
+  type LoginRequest,
+} from "@/lib/api/clientApi";
 import { useAuthStore } from "@/lib/store/authStore";
 
 import css from "./SignInPage.module.css";
@@ -21,10 +26,9 @@ export default function SignIn() {
       setUser(user);
       router.push("/profile");
     } catch (err) {
+      const isWrongLogin = (err as ApiError).response?.status === 401;
       setError(
-        (err as ApiError).response?.data?.error ??
-          (err as ApiError).message ??
-          "Oops... some error",
+        isWrongLogin ? "Invalid email or password" : getErrorMessage(err),
       );
     }
   };
@@ -40,6 +44,7 @@ export default function SignIn() {
             id="email"
             type="email"
             name="email"
+            autoComplete="email"
             className={css.input}
             required
           />
@@ -51,6 +56,7 @@ export default function SignIn() {
             id="password"
             type="password"
             name="password"
+            autoComplete="current-password"
             className={css.input}
             required
           />

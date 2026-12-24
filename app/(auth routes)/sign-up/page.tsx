@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { register, type RegisterRequest, type ApiError } from "@/lib/api/clientApi";
+import {
+  getErrorMessage,
+  register,
+  type RegisterRequest,
+} from "@/lib/api/clientApi";
 import { useAuthStore } from "@/lib/store/authStore";
 
 import css from "./SignUpPage.module.css";
@@ -21,11 +25,7 @@ export default function SignUp() {
       setUser(user);
       router.push("/profile");
     } catch (err) {
-      setError(
-        (err as ApiError).response?.data?.error ??
-          (err as ApiError).message ??
-          "Oops... some error",
-      );
+      setError(getErrorMessage(err));
     }
   };
 
@@ -39,6 +39,7 @@ export default function SignUp() {
             id="email"
             type="email"
             name="email"
+            autoComplete="email"
             className={css.input}
             required
           />
@@ -50,6 +51,8 @@ export default function SignUp() {
             id="password"
             type="password"
             name="password"
+            autoComplete="new-password"
+            minLength={6}
             className={css.input}
             required
           />
