@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { api } from '../../api';
-import { parseSetCookie } from 'cookie';
 import { isAxiosError } from 'axios';
-import { logErrorResponse } from '../../_utils/utils';
+import { logErrorResponse, saveAuthCookies } from '../../_utils/utils';
 
 export async function GET() {
   try {
@@ -25,14 +24,7 @@ export async function GET() {
       const setCookie = apiRes.headers['set-cookie'];
 
       if (setCookie) {
-        const cookieArray = Array.isArray(setCookie) ? setCookie : [setCookie];
-        for (const cookieStr of cookieArray) {
-          const parsed = parseSetCookie(cookieStr);
-
-          if (parsed.value) {
-            cookieStore.set(parsed.name, parsed.value, parsed);
-          }
-        }
+        await saveAuthCookies(setCookie);
         return NextResponse.json({ success: true }, { status: 200 });
       }
     }

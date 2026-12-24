@@ -11,14 +11,15 @@ export async function POST() {
     const accessToken = cookieStore.get('accessToken')?.value;
     const refreshToken = cookieStore.get('refreshToken')?.value;
 
+    // First, so the user is logged out here even if the API does not answer.
+    cookieStore.delete('accessToken');
+    cookieStore.delete('refreshToken');
+
     await api.post('auth/logout', null, {
       headers: {
         Cookie: `accessToken=${accessToken}; refreshToken=${refreshToken}`,
       },
     });
-
-    cookieStore.delete('accessToken');
-    cookieStore.delete('refreshToken');
 
     return NextResponse.json({ message: 'Logged out successfully' }, { status: 200 });
   } catch (error) {
@@ -26,7 +27,7 @@ export async function POST() {
       logErrorResponse(error.response?.data);
       return NextResponse.json(
         { error: error.message, response: error.response?.data },
-        { status: error.status }
+        { status: error.response?.status ?? 502 }
       );
     }
     logErrorResponse({ message: (error as Error).message });

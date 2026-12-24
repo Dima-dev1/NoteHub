@@ -15,6 +15,7 @@ export default function SearchBox({ onSearch }: SearchBoxProps) {
     <input
       className={css.input}
       type="text"
+      aria-label="Search notes"
       placeholder="Search notes"
       onChange={handleChange}
     />

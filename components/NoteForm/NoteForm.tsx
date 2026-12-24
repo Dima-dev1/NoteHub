@@ -4,7 +4,7 @@ import { useId } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
-import { createNote, type NewNoteData } from "@/lib/api/clientApi";
+import { createNote, getErrorMessage, type NewNoteData } from "@/lib/api/clientApi";
 import { useNoteStore } from "@/lib/store/noteStore";
 
 import css from "./NoteForm.module.css";
@@ -61,6 +61,7 @@ export default function NoteForm() {
           id={`${fieldId}-title`}
           type="text"
           name="title"
+          required
           className={css.input}
           onChange={handleChange}
           value={draft.title}
@@ -96,6 +97,10 @@ export default function NoteForm() {
         </select>
       </fieldset>
 
+      {mutation.isError && (
+        <p className={css.error}>{getErrorMessage(mutation.error)}</p>
+      )}
+
       <fieldset className={css.actions}>
         <button
           type="button"
@@ -104,7 +109,7 @@ export default function NoteForm() {
         >
           Cancel
         </button>
-        <button type="submit" className={css.submitButton} disabled={false}>
+        <button type="submit" className={css.submitButton} disabled={mutation.isPending}>
           Create note
         </button>
       </fieldset>

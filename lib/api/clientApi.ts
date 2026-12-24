@@ -5,7 +5,26 @@ import type { User } from "@/types/user";
 
 import { nextServer } from "./api";
 
-export type ApiError = AxiosError<{ error: string }>;
+export type ApiError = AxiosError<{
+  error: string;
+  response?: {
+    message?: string;
+    validation?: { body?: { message?: string } };
+  };
+}>;
+
+// The reason the API gives, for example "User exists".
+export const getErrorMessage = (err: unknown): string => {
+  const error = err as ApiError;
+  const reason = error.response?.data?.response;
+
+  return (
+    reason?.validation?.body?.message ??
+    reason?.message ??
+    error.message ??
+    "Oops... some error"
+  );
+};
 
 const PER_PAGE = 12;
 

@@ -23,11 +23,16 @@ export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, isPlaceholderData } = useQuery({
     queryKey: ["notes", page, search, tag],
     queryFn: () => fetchNotes({ page, search, tag }),
     placeholderData: keepPreviousData,
   });
+
+  // Deleting the last note of the last page leaves that page empty.
+  if (data && !isPlaceholderData && page > 1 && page > data.totalPages) {
+    setPage(Math.max(data.totalPages, 1));
+  }
 
   const handleSearch = useDebouncedCallback((value: string) => {
     setSearch(value);
