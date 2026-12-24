@@ -10,7 +10,7 @@ A **personal notes app** — users sign up, write notes with a tag, search and f
 profile. Notes and profiles are private: every page behind the login is protected on the server.
 
 ### 🔗 Live demo
-**https://09-auth-nine-gilt.vercel.app**
+**https://notehub-dima.vercel.app**
 
 ## Features
 
