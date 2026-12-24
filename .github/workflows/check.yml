@@ -20,5 +20,3 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-        env:
-          NEXT_PUBLIC_API_URL: http://localhost:3000

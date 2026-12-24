@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const baseURL = process.env.NEXT_PUBLIC_API_URL + "/api";
+import { siteUrl } from "@/lib/siteUrl";
+
+// The server needs the full address, the browser is already on it.
+const baseURL = typeof window === "undefined" ? `${siteUrl}/api` : "/api";
 
 export const nextServer = axios.create({
   baseURL,

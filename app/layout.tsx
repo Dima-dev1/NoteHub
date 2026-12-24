@@ -5,6 +5,7 @@ import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
 import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
 import AuthProvider from "@/components/AuthProvider/AuthProvider";
+import { siteUrl } from "@/lib/siteUrl";
 
 import "./globals.css";
 
@@ -17,12 +18,13 @@ const roboto = Roboto({
 
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "NoteHub",
   description: "A simple place for your notes",
   openGraph: {
     title: "NoteHub",
     description: "A simple place for your notes",
-    url: "https://09-auth-nine-gilt.vercel.app/",
+    url: "/",
     images: [
       {
         url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",

@@ -28,15 +28,13 @@ You need Node.js 22 or later.
 git clone https://github.com/Dima-dev1/NoteHub.git
 cd NoteHub
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
 Then open **http://localhost:3000**.
 
-| Setting | What it is |
-| --- | --- |
-| `NEXT_PUBLIC_API_URL` | The address of this app, for example `http://localhost:3000` |
+No settings are needed. If the app runs on another address or port, put it in `.env.local`, for example
+`NEXT_PUBLIC_API_URL=http://localhost:4000`.
 
 | Command | What it does |
 | --- | --- |
